@@ -24,14 +24,15 @@ admin-cli is a **control-plane** tool. Sign in once with a magic link; the resul
 agenzo-admin-cli auth login --email you@example.com --idempotency-key <unique_key>
 ```
 
-- First-time emails are auto-registered (prompts for an organization name, and an invitation code if the platform requires one).
+- First-time emails are auto-registered. Before anything is sent, the CLI shows the Terms of Service link (`https://agenzo-token.agenzo.com/en/terms`) and asks you to agree (default No); declining exits with code 5 and creates nothing. It then prompts for an organization name, and an invitation code if the platform requires one.
+- Existing accounts only see the Terms of Service link; there is no confirmation prompt. Under `--yes`, the link is printed and sign-in/registration continues without asking. The link and prompt go to stderr, so `--format json` stdout is unchanged.
 - The CLI sends a magic link and polls until you click it (up to 10 minutes).
 - Bearer Tokens (`access_token` / `refresh_token`) are stored under `~/.agenzo-admin-cli/` and **never printed to stdout**. Expired sessions are refreshed (or re-authenticated) automatically.
-- The Bearer Token and the API Keys minted by `keys create` are **not interchangeable**: API Keys are for the runtime-plane CLIs ([`@agenzo/token-cli`](https://www.npmjs.com/package/@agenzo/token-cli) and friends).
+- The Bearer Token and the API Keys minted by `keys create` are **not interchangeable**: API Keys are for platform runtime APIs, not for this CLI.
 
 ## Environment configuration
 
-admin-cli **owns** the environment for the whole toolchain. The host and path it writes to `~/.agenzo-admin-cli/config.json` are shared by the runtime-plane CLIs. The default target is production `https://agent.agenzo.com`.
+admin-cli **owns** the environment configuration. The host and path it writes to `~/.agenzo-admin-cli/config.json` are the target for all of its commands. The default target is production `https://agent.agenzo.com`.
 
 ```bash
 agenzo-admin-cli config set-host https://agent-dev.agenzo.com   # switch to the test environment
@@ -92,7 +93,7 @@ agenzo-admin-cli auth login --email you@example.com --idempotency-key <unique_ke
 | `--email` | Yes | Prompted interactively when omitted |
 | `--idempotency-key` | Yes | Forwarded verbatim as the `Idempotency-Key` header on login/registration; prompted when omitted (required explicitly under `--yes`) |
 
-Probes whether the email is registered; unknown emails branch to registration (prompts for organization name, and an invitation code if the platform returns one). Then polls the magic-link status (3s interval, 10 min timeout) and stores the credential on success. In `json` mode the payload is `{ organization_id, organization: { id, name }, email }` — tokens are never included.
+Probes whether the email is registered; unknown emails branch to registration: the CLI first prints the Terms of Service link and asks for confirmation (default No; declining exits with code 5 and `/auth/register` is not called; `--yes` prints the link and continues), then prompts for organization name, and an invitation code if the platform returns one. Existing accounts only get the link printed, with no confirmation. The link and prompt are written to stderr. Then polls the magic-link status (3s interval, 10 min timeout) and stores the credential on success. In `json` mode the payload is `{ organization_id, organization: { id, name }, email }` — tokens are never included.
 
 ### logout
 
@@ -224,7 +225,7 @@ agenzo-admin-cli developers update <developer_id> --name "shopping-bot-prod" --i
 
 ## keys
 
-API Keys are issued per developer and authorize the runtime-plane CLIs. The plaintext key is shown **only once**, at create/rotate time.
+API Keys are issued per developer and authorize calls to the Agenzo platform API. The plaintext key is shown **only once**, at create/rotate time.
 
 ### create
 
@@ -240,7 +241,7 @@ agenzo-admin-cli keys create \
 |---|---|---|
 | `--developer-id` | Yes | Owning developer; prompted when omitted |
 | `--key-name` | Yes | Display name for the key; prompted when omitted |
-| `--scope` | No | Comma-separated subset of `token`, `merchant`, `payment` (which runtime CLIs the key may call). Defaults to all three; validated locally |
+| `--scope` | No | Comma-separated subset of `token`, `merchant`, `payment` (the API scopes granted to the key). Defaults to all three; validated locally |
 | `--idempotency-key` | Yes | Forwarded as the `Idempotency-Key` header; prompted when omitted (required under `--yes`) |
 
 `POST /keys/create`. The one-time `api_key` is part of the `json` payload, and in `table` mode is printed to stderr with a "save it now" warning. Save it immediately — it cannot be retrieved later.
@@ -313,7 +314,3 @@ All state lives under `~/.agenzo-admin-cli/`:
 - `config.json` — `api_host` / `api_path` / `active_org`
 - `credentials/<org_id>.json` — Bearer Tokens (never printed to stdout)
 - `keys.json` — one-time API Key cache (written on create/rotate)
-
-## Related
-
-- Runtime plane (payment methods / payment tokens): [`@agenzo/token-cli`](https://www.npmjs.com/package/@agenzo/token-cli).

@@ -2,8 +2,8 @@ import { ValidationError } from '@agenzo/cli-core';
 
 /**
  * Developer billing modes (cli-design §4.2.2). Decides the funds-settlement
- * path when calling merchant fulfillment:
- *   - pay_per_call       → charge per transaction via payment-cli
+ * path for platform calls:
+ *   - pay_per_call       → charge per transaction
  *   - monthly_settlement → deduct from a pre-funded settlement account
  */
 export const VALID_BILLING_MODES = ['pay_per_call', 'monthly_settlement'] as const;

@@ -167,7 +167,6 @@ export type ApiResult<T> = ApiResponse<T> | ApiError;
 
 export type AuthMode =
   | { type: 'bearer'; token: string }
-  | { type: 'api-key'; key: string }
   | { type: 'none' };
 
 export class ApiClient {
@@ -245,8 +244,6 @@ export class ApiClient {
     }
     if (auth.type === 'bearer') {
       headers['Authorization'] = `Bearer ${auth.token}`;
-    } else if (auth.type === 'api-key') {
-      headers['X-Api-Key'] = auth.key;
     }
     return headers;
   }

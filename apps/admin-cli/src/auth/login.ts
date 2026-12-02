@@ -66,6 +66,7 @@ export function registerLoginCommand(
       const result = await deps.authService.login(email, {
         idempotencyKey,
         quiet: format === 'json',
+        assumeYes: Boolean(command.optsWithGlobals().yes),
       });
 
       // Status/progress lines are logs, not payload — stderr only, and only in

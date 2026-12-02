@@ -43,10 +43,10 @@ describe('lockfile version contract', () => {
     expect(result.ok).toBe(true);
   });
 
-  it('真的在对账，不是空转（本仓有 5 个 workspace 包）', () => {
+  it('真的在对账，不是空转（本仓有 2 个 workspace 包）', () => {
     // 若 checked 退化成 0，上一条断言会变成永真 —— 这里把它钉住。
     const result = checkLockfileVersions();
-    expect(result.checked).toBeGreaterThanOrEqual(5);
+    expect(result.checked).toBeGreaterThanOrEqual(2);
   });
 
   it('抓得到漂移，并报出两边的版本', () => {

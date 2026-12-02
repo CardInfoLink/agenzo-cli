@@ -6,9 +6,9 @@ import { ConfigError, ValidationError } from '../errors/errors.js';
 
 // §6 target routing: each product line is served under its own prefix
 // (/api/{line}/v1). The prefix is a per-binary constant injected into
-// ConfigManager (see constructor `apiPath`), NOT a single shared value — the
-// four CLIs hit different product lines under one shared api_host.
-// This default is the admin control-plane prefix; other CLIs override it.
+// ConfigManager (see constructor `apiPath`), NOT a single shared value.
+// Only admin-cli remains and it uses this default (the admin control-plane
+// prefix); the parameter stays so a binary can target another product line.
 const DEFAULT_API_PATH = '/api/admin/v1';
 
 const DEFAULT_CONFIG: AppConfig = {
@@ -69,8 +69,8 @@ export class ConfigManager {
   private readonly configPath: string;
   /**
    * Product-line API prefix this CLI targets (e.g. /api/admin/v1,
-   * /api/token/v1). Injected per binary so the four CLIs share one api_host
-   * but route to different product lines. Overrides any persisted api_path.
+   * /api/token/v1). Injected per binary; admin-cli passes /api/admin/v1.
+   * Overrides any persisted api_path.
    */
   private readonly apiPath: string;
 

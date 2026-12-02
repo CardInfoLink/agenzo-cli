@@ -22,7 +22,7 @@ describe('auth login', () => {
       await program.parseAsync(['node', 'cli', 'auth', 'login', '--email', 'a@b.com', '--idempotency-key', 'login-k1']);
     } finally { delete process.env.AGENZO_FORMAT; }
 
-    expect(authService.login).toHaveBeenCalledWith('a@b.com', { idempotencyKey: 'login-k1', quiet: true });
+    expect(authService.login).toHaveBeenCalledWith('a@b.com', { idempotencyKey: 'login-k1', quiet: true, assumeYes: false });
     const json = parseJsonOutput(out.text()) as any;
     expect(json.organization_id).toBe('org_001');
     expect(json.organization).toEqual({ id: 'org_001', name: 'Acme' });
@@ -53,6 +53,21 @@ describe('auth login', () => {
     expect(json.organization_id).toBe('org_new');
     // is_new_registration is NOT part of the stdout payload
     expect(json).not.toHaveProperty('is_new_registration');
+  });
+
+  it('passes global --yes to authService.login as assumeYes', async () => {
+    const credential = { org_id: 'org_001', org_name: 'Acme', email: 'a@b.com' };
+    const authService = {
+      login: vi.fn().mockResolvedValue({ credential, isNewRegistration: true }),
+    };
+    const program = buildProgram();
+    registerLoginCommand(program.command('auth'), { authService, configManager: mockConfigManager() } as any);
+    captureStdout(); captureStderr();
+    process.env.AGENZO_FORMAT = 'json';
+    try {
+      await program.parseAsync(['node', 'cli', '--yes', 'auth', 'login', '--email', 'a@b.com', '--idempotency-key', 'k']);
+    } finally { delete process.env.AGENZO_FORMAT; }
+    expect(authService.login).toHaveBeenCalledWith('a@b.com', { idempotencyKey: 'k', quiet: true, assumeYes: true });
   });
 
   it('requires --idempotency-key in --yes mode', async () => {

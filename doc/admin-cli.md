@@ -33,10 +33,10 @@ Payload goes to stdout; status/progress lines go to stderr and only in `table` m
 
 Any other missing flag listed below is also prompted for interactively — so in automation (`--yes`) pass **all** of them, or the command blocks on a prompt.
 
-## Onboarding (control-plane half: Steps 1–3)
+## Onboarding (Steps 1–3)
 
 ```
-[admin-cli] auth login → developers create → keys create → [token-cli] payment-methods add → payment-tokens create
+[admin-cli] auth login → developers create → keys create
 ```
 
 ### Step 1: Login
@@ -47,7 +47,8 @@ Any other missing flag listed below is also prompted for interactively — so in
 agenzo-admin-cli auth login --email user@example.com --idempotency-key login-2026-08-12-01
 ```
 
-- First-time users are auto-registered (prompts for org name).
+- First-time users are auto-registered. The CLI first prints the Terms of Service link (`https://agenzo-token.agenzo.com/en/terms`) and asks the user to agree (default No). MUST show the link to the user and get their agreement; declining exits with code 5 and nothing is created. Under `--yes` the link is printed and registration continues without a prompt. Then it prompts for org name.
+- Existing users only see the Terms of Service link (no confirmation). The link and prompt go to stderr; `--format json` stdout is unchanged.
 - **Invitation code**: if registration requires one (error `1103`), the CLI prompts `Invitation code:` and retries registration automatically. MUST ask the user for it; never guess.
 - Sends a magic link to the email; the CLI polls until the link is clicked (timeout 10 minutes).
 - Credentials are stored in `~/.agenzo-admin-cli/`.
@@ -93,15 +94,14 @@ agenzo-admin-cli developers create \
 
 ```bash
 agenzo-admin-cli keys create --developer-id <developer_id> --key-name "My Key" \
-  --scope token,merchant,payment --idempotency-key key-create-001
+  --idempotency-key key-create-001
 ```
 
 - **Ask: `--key-name`** — MUST ask the user what name to use. If they decline, generate a random name (e.g. `key-<random-4-chars>`).
 - `--developer-id`: the value from Step 2 (do not ask again).
-- `--scope` (optional): comma-separated subset of `token`, `merchant`, `payment` — `token` → `agenzo-token-cli`, `merchant` → `agenzo-merchant-cli`, `payment` → `agenzo-payment-cli`. Default is all three (also the `--yes` default); interactively a checkbox is shown with all pre-checked. Unknown values fail locally (`PARAM_INVALID`, exit 1).
+- `--scope` (optional): comma-separated subset of `token`, `merchant`, `payment` (the API scopes granted to the key). Default is all three (also the `--yes` default); interactively a checkbox is shown with all pre-checked. Unknown values fail locally (`PARAM_INVALID`, exit 1).
 - Returns the full API key (**shown only once**) — remind the user to save it. It is also persisted to the local key store for the active org.
 - Key format: `sk_<env>_...` — `sk_prod_` in production, `sk_test_` in test/dev. Do not assume `sk_prod_`.
-- Used for all Runtime Plane operations (`agenzo-token-cli`, `agenzo-merchant-cli`, `agenzo-payment-cli`).
 
 ## Organizations
 
@@ -157,7 +157,7 @@ agenzo-admin-cli accounts get --developer-id <developer_id>
 - `accounts get` — the verb is `get` (not `list`); `--developer-id` is prompted when omitted.
 - Auto-provisioned for developers created with `--billing-mode monthly_settlement` (currency from `--settlement-currency`).
 - When no account exists, the command succeeds and returns `account: null` (table mode prints an info line about completing offline contract signing).
-- `balance` is in minor units, as a string (e.g. `"3000000"` = $30,000.00). Booking a ride in `monthly_settlement` mode deducts the fare; cancelling refunds it (see [merchant-cli](merchant-cli.md)). There is no CLI top-up command.
+- `balance` is in minor units, as a string (e.g. `"3000000"` = $30,000.00). There is no CLI top-up command.
 
 ## Configuration
 

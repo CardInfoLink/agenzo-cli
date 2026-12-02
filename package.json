@@ -18,10 +18,7 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/admin-cli",
-    "apps/token-cli",
-    "apps/merchant-cli",
-    "apps/payment-cli"
+    "apps/admin-cli"
   ],
   "devDependencies": {
     "@types/node": "^22.0.0",
