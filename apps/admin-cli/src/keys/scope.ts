@@ -2,11 +2,8 @@ import { checkbox } from '@inquirer/prompts';
 import { ValidationError } from '@agenzo/cli-core';
 
 /**
- * The CLI scopes an API Key may be granted. A scope controls which runtime
- * CLI(s) the key can call (cli-design §2.4.14):
- *   - token    → agenzo-token-cli (payment-methods / payment-tokens)
- *   - merchant → agenzo-merchant-cli (ride / services / ...)
- *   - payment  → agenzo-payment-cli (charges / refunds / ...)
+ * The scopes an API Key may be granted (cli-design §2.4.14): token, merchant,
+ * payment. The values are defined by the backend.
  */
 export const VALID_SCOPES = ['token', 'merchant', 'payment'] as const;
 export type Scope = (typeof VALID_SCOPES)[number];

@@ -41,20 +41,8 @@ describe('error-catalog toErrorEnvelope mapping (§8.4)', () => {
     expect(toErrorEnvelope(CliError.fromApi({ success: false, errorCode: 1102, errorMessage: 'm', statusCode: 403 })).error.code).toBe('KEY_SCOPE_DENIED');
   });
 
-  it('UT-ERR-06a: default/bearer 401 unchanged -> AUTH_SESSION_EXPIRED', () => {
-    expect(CliError.fromApi({ success: false, errorCode: 1002, errorMessage: 'm', statusCode: 401 }, { auth: 'bearer' }).code).toBe('AUTH_SESSION_EXPIRED');
-  });
-
-  it('UT-ERR-06b: api-key 401 -> KEY_INVALID', () => {
-    expect(CliError.fromApi({ success: false, errorCode: 1002, errorMessage: 'm', statusCode: 401 }, { auth: 'api-key' }).code).toBe('KEY_INVALID');
-  });
-
-  it('UT-ERR-06c: api-key 403 -> KEY_SCOPE_DENIED', () => {
-    expect(CliError.fromApi({ success: false, errorCode: 1102, errorMessage: 'm', statusCode: 403 }, { auth: 'api-key' }).code).toBe('KEY_SCOPE_DENIED');
-  });
-
-  it('UT-ERR-06d: api-key non-auth status unaffected (404 -> RESOURCE_NOT_FOUND)', () => {
-    expect(CliError.fromApi({ success: false, errorCode: 1201, errorMessage: 'm', statusCode: 404 }, { auth: 'api-key' }).code).toBe('RESOURCE_NOT_FOUND');
+  it('UT-ERR-06a: 401 -> AUTH_SESSION_EXPIRED', () => {
+    expect(CliError.fromApi({ success: false, errorCode: 1002, errorMessage: 'm', statusCode: 401 }).code).toBe('AUTH_SESSION_EXPIRED');
   });
 
   it('UT-ERR-07: ApiBusinessError 404 -> RESOURCE_NOT_FOUND', () => {
@@ -80,7 +68,6 @@ describe('error-catalog toErrorEnvelope mapping (§8.4)', () => {
   it('UT-ERR-12a: D3 known backend string code routes by code (QUOTE_EXPIRED over HTTP 410)', () => {
     const err = CliError.fromApi(
       { success: false, errorCode: 0, errorMessage: 'expired', statusCode: 410, code: 'QUOTE_EXPIRED' },
-      { auth: 'api-key' },
     );
     expect(err.code).toBe('QUOTE_EXPIRED');
     // raw backend message is NOT surfaced (§8.1 principle 4)
@@ -90,7 +77,6 @@ describe('error-catalog toErrorEnvelope mapping (§8.4)', () => {
   it('UT-ERR-12b: D3 string code wins over HTTP status (VEHICLE_UNAVAILABLE over 404)', () => {
     const err = CliError.fromApi(
       { success: false, errorCode: 0, errorMessage: 'm', statusCode: 404, code: 'VEHICLE_UNAVAILABLE' },
-      { auth: 'api-key' },
     );
     expect(err.code).toBe('VEHICLE_UNAVAILABLE');
   });
@@ -101,7 +87,6 @@ describe('error-catalog toErrorEnvelope mapping (§8.4)', () => {
     // error_recovery（回列表重选）永远命不中。
     const err = CliError.fromApi(
       { success: false, errorCode: 1955, errorMessage: 'm', statusCode: 404, code: 'OFFER_UNAVAILABLE' },
-      { auth: 'api-key' },
     );
     expect(err.code).toBe('OFFER_UNAVAILABLE');
     expect(err.statusCode).toBe(404);
@@ -120,7 +105,6 @@ describe('error-catalog toErrorEnvelope mapping (§8.4)', () => {
     // type") behind a generic "check your input" message.
     const err = CliError.fromApi(
       { success: false, errorCode: 1403, errorMessage: 'This card does not support this payment type.', statusCode: 400, code: 'INVALID_PAYMENT_METHOD' },
-      { auth: 'api-key' },
     );
     expect(err.code).toBe('INVALID_PAYMENT_METHOD');
     expect(err.code).not.toBe('PARAM_INVALID');
@@ -195,14 +179,9 @@ describe('error-catalog toErrorEnvelope mapping (§8.4)', () => {
   });
 
   it('UT-ERR-12d: D3 unknown string code falls back to HTTP-status mapping', () => {
-    expect(CliError.fromApi({ success: false, errorCode: 0, errorMessage: 'm', statusCode: 404, code: 'SOME_UNKNOWN_CODE' }, { auth: 'api-key' }).code).toBe('RESOURCE_NOT_FOUND');
+    expect(CliError.fromApi({ success: false, errorCode: 0, errorMessage: 'm', statusCode: 404, code: 'SOME_UNKNOWN_CODE' }).code).toBe('RESOURCE_NOT_FOUND');
     // numeric string codes are not catalog keys → fall back too
-    expect(CliError.fromApi({ success: false, errorCode: 1102, errorMessage: 'm', statusCode: 403, code: '1102' }, { auth: 'api-key' }).code).toBe('KEY_SCOPE_DENIED');
-  });
-
-  it('UT-ERR-12e: no string code → admin/token HTTP mapping unchanged (401 bearer/api-key)', () => {
-    expect(CliError.fromApi({ success: false, errorCode: 1002, errorMessage: 'm', statusCode: 401 }, { auth: 'bearer' }).code).toBe('AUTH_SESSION_EXPIRED');
-    expect(CliError.fromApi({ success: false, errorCode: 1002, errorMessage: 'm', statusCode: 401 }, { auth: 'api-key' }).code).toBe('KEY_INVALID');
+    expect(CliError.fromApi({ success: false, errorCode: 1102, errorMessage: 'm', statusCode: 403, code: '1102' }).code).toBe('KEY_SCOPE_DENIED');
   });
 
   it('UT-ERR-13: ValidationError -> PARAM_INVALID', () => {
@@ -328,7 +307,6 @@ describe('provider pass-through and STABLE_MESSAGE isolation (§8.2 / Req 2.3, 4
   it('UT-PROV-06a: toErrorEnvelope surfaces backend_message for INVALID_PAYMENT_METHOD (real card-decline reason)', () => {
     const err = CliError.fromApi(
       { success: false, errorCode: 1403, errorMessage: 'This card does not support this payment type.', statusCode: 400, code: 'INVALID_PAYMENT_METHOD' },
-      { auth: 'api-key' },
     );
     const env = toErrorEnvelope(err);
     expect(env.error.code).toBe('INVALID_PAYMENT_METHOD');

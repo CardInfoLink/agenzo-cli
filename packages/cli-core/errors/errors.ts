@@ -36,11 +36,8 @@ export class CliError extends Error {
    * as `backend_message` so the caller can see the real reason (e.g. which
    * field failed validation) alongside the stable code/message.
    *
-   * The optional `opts.auth` selects the auth semantics for the 401 mapping:
-   * - `'bearer'` (default, admin-cli Bearer Token): 401 → `AUTH_SESSION_EXPIRED`.
-   * - `'api-key'` (token-cli `X-Api-Key`): 401 → `KEY_INVALID`.
-   * 403 maps to `KEY_SCOPE_DENIED` under both auth modes. Omitting `opts`
-   * preserves the original Bearer behavior exactly (§8.5 / requirement 6.4).
+   * HTTP mapping: 401 → `AUTH_SESSION_EXPIRED` (admin-cli Bearer Token), 403 →
+   * `KEY_SCOPE_DENIED`.
    *
    * Domain string-code routing (D3 / requirement 5.4): when the backend
    * supplies a string `error.code` in the v3 envelope that is a known §8 code
@@ -49,9 +46,9 @@ export class CliError extends Error {
    * `BILLING_MODE_MISMATCH`, `PAYMENT_ORDER_*`, …) survive intact. Otherwise —
    * including when no string code is provided, as is the case for admin/token
    * today — mapping falls back to the HTTP-status table below, leaving the
-   * existing Bearer/api-key behavior unchanged.
+   * existing Bearer behavior unchanged.
    */
-  static fromApi(error: ApiError, opts?: { auth?: 'bearer' | 'api-key' }): CliError {
+  static fromApi(error: ApiError): CliError {
     // D3: prefer the backend's string code when it is a known §8 catalog code.
     if (error.code && isKnownErrorCode(error.code)) {
       return new CliError(
@@ -68,7 +65,7 @@ export class CliError extends Error {
     const status = error.statusCode;
     let code: ErrorCode;
 
-    if (status === 401) code = opts?.auth === 'api-key' ? 'KEY_INVALID' : 'AUTH_SESSION_EXPIRED';
+    if (status === 401) code = 'AUTH_SESSION_EXPIRED';
     else if (status === 403) code = 'KEY_SCOPE_DENIED';
     else if (status === 404) code = 'RESOURCE_NOT_FOUND';
     else if (status === 409) code = 'RESOURCE_CONFLICT';

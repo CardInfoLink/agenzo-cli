@@ -10,6 +10,7 @@ import type {
 import { AuthError } from '@agenzo/cli-core';
 import { PromptEngine } from '@agenzo/cli-core';
 import { createSpinner, Spinner } from '@agenzo/cli-core';
+import { requireTermsAgreement, showTermsLink } from './terms.js';
 
 export interface LoginResult {
   credential: OrgCredential;
@@ -29,6 +30,11 @@ export interface LoginOptions {
    * interactive prompts (org name / invitation code) and errors remain.
    */
   quiet?: boolean;
+  /**
+   * Global `--yes` (non-interactive). For a new email the Terms of Service
+   * link is printed and registration continues without the confirmation prompt.
+   */
+  assumeYes?: boolean;
 }
 
 const POLL_INTERVAL_MS = 3000;
@@ -69,6 +75,9 @@ export class AuthService {
     if (!loginResult.success && loginResult.errorCode === 1007) {
       // Email not registered — collect org name (and optionally invitation code) and register
       isNewRegistration = true;
+      // Show the Terms of Service and require agreement BEFORE collecting org
+      // details; on refusal this throws and /auth/register is never called.
+      await requireTermsAgreement(Boolean(options.assumeYes));
       const orgName = await PromptEngine.resolveInput(undefined, {
         message: 'Organization name:',
       });
@@ -114,6 +123,8 @@ export class AuthService {
         'Please check your email and try again',
       );
     } else {
+      // Existing account: show the Terms link only (no confirmation).
+      showTermsLink();
       magicLinkToken = loginResult.data.magic_link_token;
     }
 

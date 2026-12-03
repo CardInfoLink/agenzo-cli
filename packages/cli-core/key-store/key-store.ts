@@ -7,9 +7,8 @@ export class KeyStore {
   private readonly basePath: string;
 
   constructor(basePath?: string) {
-    // API keys are shared across runtime-plane CLIs (token/merchant/payment).
-    // Stored under the legacy path for backward compatibility; will migrate to
-    // ~/.agenzo/keys/ in a future release.
+    // API keys are stored under the legacy path for backward compatibility;
+    // will migrate to ~/.agenzo/keys/ in a future release.
     this.basePath = basePath ?? join(homedir(), '.agenzo-token-cli', 'api-keys');
   }
 
