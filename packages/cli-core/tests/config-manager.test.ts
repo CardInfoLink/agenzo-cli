@@ -7,7 +7,7 @@ import { ConfigManager, resolveApiHost } from '../config/config-manager.js';
 describe('resolveApiHost', () => {
   it('resolves built-in profiles and HTTPS hosts', () => {
     expect(resolveApiHost('production')).toBe('https://agent.agenzo.com');
-    expect(resolveApiHost('testing')).toBe('https://agent-dev.agenzo.com');
+    expect(resolveApiHost('testing')).toBe('https://agent-testing.agenzo.com');
     expect(resolveApiHost('https://example.com')).toBe('https://example.com');
   });
 

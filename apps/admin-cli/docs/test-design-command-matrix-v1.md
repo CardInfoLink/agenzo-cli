@@ -67,7 +67,7 @@ agenzo-admin-cli --version
 
 ### 3.2 Backend Environment
 
-- Testing host: `https://agent-dev.agenzo.com` (or local `http://localhost:8000`).
+- Testing host: `https://agent-testing.agenzo.com` (or local `http://localhost:8000`).
 - API path: `/api/v3/agent-pay` (default).
 - At least one email inbox capable of receiving mail for magic-link login (use team-agreed test email per existing conventions).
 
@@ -388,7 +388,7 @@ Covers: Req 3.1; cli-design §2.4.3.
 | Case | Scenario | Input | Expected |
 | --- | --- | --- | --- |
 | TC-CFG-SET-01 | Host matches existing credential | `config set-host https://agent.agenzo.com` (credential exists for this host) | Writes `api_host`; auto `setActiveOrg(match)`; data=`{api_host,active_org}`; exit 0 |
-| TC-CFG-SET-02 | Host has no matching credential | `config set-host https://agent-dev.agenzo.com` (no credential) | Writes host; clears `active_org`; stderr hint `Please run login.`; exit 0 |
+| TC-CFG-SET-02 | Host has no matching credential | `config set-host https://agent-testing.agenzo.com` (no credential) | Writes host; clears `active_org`; stderr hint `Please run login.`; exit 0 |
 | TC-CFG-SET-03 | Missing host positional argument | `config set-host` | Missing parameter → `PARAM_*`; exit 1 |
 | TC-CFG-SET-04 | No scheme | `config set-host agent.agenzo.com` | Validation failure; exit 1; config not written |
 | TC-CFG-SET-05 | No API call | Packet capture | This command makes no HTTP requests |
@@ -397,7 +397,7 @@ Covers: Req 3.1; cli-design §2.4.3.
 | TC-CFG-SET-08 | Rejects public HTTP | `config set-host http://example.com` | Validation failure; exit 1; config not written (only `http://localhost` / `http://127.0.0.1` allowed for local development) |
 
 ```bash
-agenzo-admin-cli config set-host https://agent-dev.agenzo.com --format json; echo "exit=$?"
+agenzo-admin-cli config set-host https://agent-testing.agenzo.com --format json; echo "exit=$?"
 jq .api_host ~/.agenzo-admin-cli/config.json   # should be the new host
 ```
 

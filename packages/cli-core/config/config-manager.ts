@@ -20,7 +20,7 @@ const DEFAULT_CONFIG: AppConfig = {
 
 export const BUILTIN_PROFILES: Record<string, string> = {
   production: 'https://agent.agenzo.com',
-  testing: 'https://agent-dev.agenzo.com',
+  testing: 'https://agent-testing.agenzo.com',
 };
 
 /**

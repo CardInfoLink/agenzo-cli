@@ -47,7 +47,7 @@
 
 `agenzo-admin-cli` authenticates with a Bearer token obtained via `auth login`. The Bearer token and the API keys minted by `keys create` are not interchangeable.
 
-The default API host is `https://agent.agenzo.com` (production). To use the test environment, run `agenzo-admin-cli config set-host https://agent-dev.agenzo.com`.
+The default API host is `https://agent.agenzo.com` (production). To use the test environment, run `agenzo-admin-cli config set-host https://agent-testing.agenzo.com`.
 
 ## Getting started
 

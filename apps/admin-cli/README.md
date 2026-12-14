@@ -35,7 +35,7 @@ agenzo-admin-cli auth login --email you@example.com --idempotency-key <unique_ke
 admin-cli **owns** the environment configuration. The host and path it writes to `~/.agenzo-admin-cli/config.json` are the target for all of its commands. The default target is production `https://agent.agenzo.com`.
 
 ```bash
-agenzo-admin-cli config set-host https://agent-dev.agenzo.com   # switch to the test environment
+agenzo-admin-cli config set-host https://agent-testing.agenzo.com   # switch to the test environment
 agenzo-admin-cli config set-host production                        # built-in profile name
 agenzo-admin-cli config show                                       # show host / path / active org
 agenzo-admin-cli config reset-host                                 # back to production default
