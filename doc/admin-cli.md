@@ -162,7 +162,7 @@ agenzo-admin-cli accounts get --developer-id <developer_id>
 ## Configuration
 
 ```bash
-agenzo-admin-cli config set-host testing     # Built-in profile → https://agent-dev.agenzo.com
+agenzo-admin-cli config set-host testing     # Built-in profile → https://agent-testing.agenzo.com
 agenzo-admin-cli config set-host production  # Built-in profile → https://agent.agenzo.com
 agenzo-admin-cli config set-host https://my-host.example.com   # Or any custom URL
 agenzo-admin-cli config show                 # Current host / API path / active org
